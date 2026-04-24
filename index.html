@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blue Note Seoul — Jazz Live Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── TOKENS ─────────────────────────────────────────── */
+    :root {
+      --black:   #0a0805;
+      --ink:     #111009;
+      --charcoal:#1c1a16;
+      --smoke:   #2e2b24;
+      --gold:    #c9a84c;
+      --gold-lt: #e2c47a;
+      --gold-dk: #8a6e2f;
+      --crimson: #7a1f2e;
+      --mist:    rgba(201,168,76,.08);
+      --text:    #e8e0d0;
+      --text-dim:#9a9180;
+      --serif:   'Cormorant Garamond', Georgia, serif;
+      --sans:    'DM Sans', sans-serif;
+      --mono:    'DM Mono', monospace;
+    }
+
+    /* ─── RESET ──────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: var(--sans);
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    /* ─── CUSTOM CURSOR ──────────────────────────────────── */
+    .cursor {
+      position: fixed; top: 0; left: 0; z-index: 9999;
+      pointer-events: none; mix-blend-mode: difference;
+    }
+    .cursor__dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--gold);
+      transform: translate(-50%, -50%);
+      transition: transform .15s ease;
+    }
+    .cursor__ring {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid rgba(201,168,76,.5);
+      transform: translate(-50%, -50%);
+      transition: transform .35s cubic-bezier(.16,1,.3,1), width .35s ease, height .35s ease;
+    }
+    body:has(a:hover) .cursor__ring,
+    body:has(button:hover) .cursor__ring { width: 56px; height: 56px; border-color: var(--gold); }
+
+    /* ─── GRAIN OVERLAY ──────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 9998;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      opacity: .03;
+    }
+
+    /* ─── NAV ────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 1.5rem 3rem;
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(10,8,5,.95) 0%, transparent 100%);
+      transition: background .4s;
+    }
+    nav.scrolled { background: rgba(10,8,5,.97); border-bottom: 1px solid rgba(201,168,76,.12); }
+    .nav-logo {
+      font-family: var(--serif);
+      font-size: 1.1rem; letter-spacing: .25em;
+      color: var(--gold); text-transform: uppercase;
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-size: .7rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--text-dim);
+      transition: color .3s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-reserve {
+      font-size: .7rem; letter-spacing: .2em; text-transform: uppercase;
+      padding: .6rem 1.4rem;
+      border: 1px solid var(--gold-dk);
+      color: var(--gold);
+      transition: background .3s, border-color .3s;
+    }
+    .nav-reserve:hover { background: var(--gold); color: var(--black); border-color: var(--gold); }
+
+    /* ─── HERO ───────────────────────────────────────────── */
+    #hero {
+      position: relative; min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: flex-end; padding: 0 3rem 5rem;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 80% at 70% 40%, rgba(122,31,46,.35) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 20% 80%, rgba(201,168,76,.08) 0%, transparent 60%),
+        linear-gradient(160deg, #0a0805 0%, #0f0b07 40%, #160e08 100%);
+    }
+    .hero-lines {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(201,168,76,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201,168,76,.04) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(ellipse at center, rgba(0,0,0,.6) 0%, transparent 70%);
+    }
+    .hero-tag {
+      font-family: var(--mono); font-size: .65rem; letter-spacing: .3em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 1.5rem; opacity: 0;
+      animation: fadeUp .8s .2s forwards;
+    }
+    .hero-title {
+      font-family: var(--serif); font-weight: 300;
+      font-size: clamp(4rem, 10vw, 9rem); line-height: .9;
+      letter-spacing: -.01em; color: var(--text);
+      opacity: 0; animation: fadeUp .9s .4s forwards;
+    }
+    .hero-title em {
+      font-style: italic; color: var(--gold);
+      display: block;
+    }
+    .hero-sub {
+      margin-top: 2rem; max-width: 38ch;
+      font-size: 1rem; line-height: 1.7; color: var(--text-dim);
+      opacity: 0; animation: fadeUp .9s .6s forwards;
+    }
+    .hero-cta-row {
+      margin-top: 3rem; display: flex; align-items: center; gap: 2rem;
+      opacity: 0; animation: fadeUp .9s .8s forwards;
+    }
+    .btn-primary {
+      display: inline-block;
+      padding: .9rem 2.4rem;
+      background: var(--gold);
+      color: var(--black);
+      font-size: .75rem; letter-spacing: .2em; text-transform: uppercase;
+      font-weight: 500;
+      transition: background .3s, transform .2s;
+    }
+    .btn-primary:hover { background: var(--gold-lt); transform: translateY(-2px); }
+    .btn-ghost {
+      font-size: .75rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--text-dim); border-bottom: 1px solid transparent;
+      transition: color .3s, border-color .3s;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--text-dim); }
+    .hero-scroll {
+      position: absolute; right: 3rem; bottom: 5rem;
+      writing-mode: vertical-rl; letter-spacing: .25em;
+      font-size: .6rem; text-transform: uppercase; color: var(--text-dim);
+      display: flex; align-items: center; gap: 1rem;
+      opacity: 0; animation: fadeIn 1s 1.2s forwards;
+    }
+    .hero-scroll::after {
+      content: ''; display: block;
+      width: 1px; height: 60px; background: var(--gold-dk);
+    }
+    .hero-year {
+      position: absolute; left: 3rem; bottom: 5rem;
+      font-family: var(--serif); font-style: italic;
+      font-size: 6rem; line-height: 1;
+      color: rgba(201,168,76,.06); pointer-events: none;
+      user-select: none;
+    }
+
+    /* ─── SECTION BASE ───────────────────────────────────── */
+    section { position: relative; }
+    .section-inner { max-width: 1200px; margin: 0 auto; padding: 0 3rem; }
+    .section-tag {
+      font-family: var(--mono); font-size: .6rem; letter-spacing: .3em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: var(--serif); font-weight: 300;
+      font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.05;
+      color: var(--text);
+    }
+    .section-title em { font-style: italic; color: var(--gold); }
+
+    /* ─── DIVIDER ────────────────────────────────────────── */
+    .divider {
+      width: 100%; height: 1px;
+      background: linear-gradient(to right, transparent, rgba(201,168,76,.2), transparent);
+    }
+
+    /* ─── ABOUT ──────────────────────────────────────────── */
+    #about { padding: 8rem 0; }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 6rem; align-items: center; margin-top: 4rem;
+    }
+    .about-text p {
+      font-size: 1.05rem; line-height: 1.85; color: var(--text-dim);
+      margin-bottom: 1.4rem;
+    }
+    .about-text p strong { color: var(--text); font-weight: 400; }
+    .about-stats {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 2px; margin-top: 3rem;
+    }
+    .stat {
+      padding: 1.8rem; background: var(--charcoal);
+      border: 1px solid rgba(201,168,76,.08);
+    }
+    .stat-num {
+      font-family: var(--serif); font-style: italic;
+      font-size: 2.8rem; color: var(--gold); line-height: 1;
+    }
+    .stat-label {
+      margin-top: .4rem; font-size: .65rem; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--text-dim);
+    }
+    .about-visual {
+      position: relative; aspect-ratio: 3/4;
+      background: var(--charcoal);
+      overflow: hidden;
+    }
+    .about-visual::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 30% 70%, rgba(122,31,46,.5) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(201,168,76,.15) 0%, transparent 50%);
+    }
+    .about-visual-inner {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      justify-content: flex-end; padding: 2.5rem;
+    }
+    .vinyl {
+      position: absolute; top: -40px; right: -40px;
+      width: 220px; height: 220px; border-radius: 50%;
+      background:
+        repeating-radial-gradient(circle at center,
+          #1c1a16 0px, #111009 4px, #1c1a16 6px, #111009 10px);
+      border: 3px solid rgba(201,168,76,.15);
+      animation: spin 20s linear infinite;
+      opacity: .7;
+    }
+    .vinyl::after {
+      content: '';
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--gold); opacity: .6;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .about-quote {
+      font-family: var(--serif); font-style: italic;
+      font-size: 1.5rem; line-height: 1.4; color: var(--text);
+    }
+    .about-quote-attr {
+      margin-top: .8rem; font-size: .65rem; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--gold);
+    }
+
+    /* ─── ARTISTS ────────────────────────────────────────── */
+    #artists { padding: 8rem 0; background: var(--ink); }
+    .artists-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-bottom: 5rem;
+    }
+    .artists-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .artist-card {
+      position: relative; aspect-ratio: 2/3;
+      background: var(--charcoal);
+      overflow: hidden; cursor: none;
+    }
+    .artist-card::before {
+      content: ''; position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(to top, rgba(10,8,5,.95) 0%, rgba(10,8,5,.3) 50%, transparent 100%);
+      transition: opacity .5s;
+    }
+    .artist-card:nth-child(1)::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 40% 30%, rgba(122,31,46,.4) 0%, transparent 60%),
+                  linear-gradient(135deg, #1a1208 0%, #0d0b08 100%);
+    }
+    .artist-card:nth-child(2)::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 60% 40%, rgba(201,168,76,.15) 0%, transparent 60%),
+                  linear-gradient(135deg, #12100c 0%, #0a0805 100%);
+    }
+    .artist-card:nth-child(3)::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 60%, rgba(46,43,36,.8) 0%, transparent 60%),
+                  linear-gradient(135deg, #0f0d0a 0%, #0a0805 100%);
+    }
+    .artist-silhouette {
+      position: absolute; inset: 0; z-index: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8rem; opacity: .12;
+    }
+    .artist-info {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      z-index: 2; padding: 2rem;
+    }
+    .artist-instrument {
+      font-family: var(--mono); font-size: .6rem; letter-spacing: .3em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: .5rem;
+    }
+    .artist-name {
+      font-family: var(--serif); font-weight: 300;
+      font-size: 1.8rem; line-height: 1.1; color: var(--text);
+    }
+    .artist-bio {
+      margin-top: .8rem; font-size: .8rem; line-height: 1.6;
+      color: var(--text-dim); max-height: 0; overflow: hidden;
+      transition: max-height .5s cubic-bezier(.16,1,.3,1), opacity .4s;
+      opacity: 0;
+    }
+    .artist-card:hover .artist-bio { max-height: 120px; opacity: 1; }
+    .artist-card:hover::before { opacity: .6; }
+    .artist-num {
+      position: absolute; top: 1.5rem; right: 1.5rem; z-index: 2;
+      font-family: var(--serif); font-style: italic;
+      font-size: 3rem; color: rgba(201,168,76,.15); line-height: 1;
+    }
+
+    /* ─── SCHEDULE ───────────────────────────────────────── */
+    #schedule { padding: 8rem 0; }
+    .schedule-header { margin-bottom: 4rem; }
+    .schedule-list { display: flex; flex-direction: column; gap: 0; }
+    .show-item {
+      display: grid;
+      grid-template-columns: 100px 1fr auto auto;
+      align-items: center; gap: 2rem;
+      padding: 2rem 0;
+      border-bottom: 1px solid rgba(201,168,76,.08);
+      transition: background .3s;
+      position: relative;
+    }
+    .show-item::before {
+      content: ''; position: absolute; left: -3rem; right: -3rem; top: 0; bottom: 0;
+      background: var(--mist); opacity: 0; transition: opacity .3s;
+      pointer-events: none;
+    }
+    .show-item:hover::before { opacity: 1; }
+    .show-date {
+      text-align: center;
+      padding: 1rem; border: 1px solid rgba(201,168,76,.15);
+    }
+    .show-date-day {
+      font-family: var(--serif); font-size: 2rem; line-height: 1; color: var(--gold);
+    }
+    .show-date-month {
+      font-size: .6rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--text-dim); margin-top: .2rem;
+    }
+    .show-main {}
+    .show-title {
+      font-family: var(--serif); font-size: 1.4rem; color: var(--text);
+    }
+    .show-artist {
+      margin-top: .2rem; font-size: .75rem; letter-spacing: .1em;
+      color: var(--text-dim);
+    }
+    .show-meta {
+      text-align: right;
+    }
+    .show-time {
+      font-family: var(--mono); font-size: .75rem; color: var(--text-dim);
+    }
+    .show-door { font-size: .65rem; color: var(--text-dim); margin-top: .2rem; }
+    .show-ticket {
+      padding: .6rem 1.4rem;
+      border: 1px solid rgba(201,168,76,.3);
+      font-size: .65rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--gold); white-space: nowrap;
+      transition: background .3s, color .3s;
+    }
+    .show-ticket:hover { background: var(--gold); color: var(--black); }
+    .show-ticket.sold-out {
+      border-color: rgba(255,255,255,.1); color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    /* ─── RESERVATION ────────────────────────────────────── */
+    #reservation {
+      padding: 10rem 0;
+      background:
+        radial-gradient(ellipse 80% 100% at 50% 0%, rgba(122,31,46,.2) 0%, transparent 60%),
+        var(--ink);
+    }
+    .reserve-inner {
+      max-width: 680px; margin: 0 auto;
+      text-align: center; padding: 0 3rem;
+    }
+    .reserve-inner .section-tag { text-align: center; display: block; }
+    .reserve-inner .section-title { text-align: center; margin-top: .5rem; }
+    .reserve-desc {
+      margin: 2rem auto; font-size: 1rem; line-height: 1.8;
+      color: var(--text-dim);
+    }
+    .reserve-form {
+      margin-top: 3rem;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+    }
+    .form-field {
+      position: relative;
+    }
+    .form-field input,
+    .form-field select {
+      width: 100%; padding: 1.2rem 1.4rem;
+      background: var(--charcoal); border: 1px solid rgba(201,168,76,.1);
+      color: var(--text); font-family: var(--sans); font-size: .85rem;
+      outline: none; appearance: none;
+      transition: border-color .3s;
+    }
+    .form-field input:focus,
+    .form-field select:focus { border-color: rgba(201,168,76,.4); }
+    .form-field input::placeholder { color: var(--text-dim); }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-submit {
+      grid-column: 1 / -1; margin-top: 2px;
+      padding: 1.2rem;
+      background: var(--gold); color: var(--black);
+      font-family: var(--sans); font-size: .75rem;
+      letter-spacing: .25em; text-transform: uppercase;
+      border: none; cursor: none;
+      transition: background .3s, transform .2s;
+    }
+    .form-submit:hover { background: var(--gold-lt); transform: translateY(-2px); }
+    .reserve-note {
+      margin-top: 1.5rem; font-size: .7rem; color: var(--text-dim);
+      letter-spacing: .05em;
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────────── */
+    footer {
+      padding: 4rem 3rem;
+      border-top: 1px solid rgba(201,168,76,.08);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 2rem;
+    }
+    .footer-logo {
+      font-family: var(--serif); font-size: 1.3rem;
+      letter-spacing: .1em; color: var(--gold);
+    }
+    .footer-logo span { font-style: italic; }
+    .footer-address {
+      font-size: .75rem; color: var(--text-dim);
+      line-height: 1.6; text-align: center;
+    }
+    .footer-social {
+      display: flex; gap: 1.5rem;
+    }
+    .footer-social a {
+      font-size: .65rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--text-dim); transition: color .3s;
+    }
+    .footer-social a:hover { color: var(--gold); }
+    .footer-copy {
+      width: 100%; text-align: center;
+      font-size: .65rem; color: var(--smoke);
+      letter-spacing: .1em; padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,.04);
+    }
+
+    /* ─── ANIMATIONS ─────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity .9s cubic-bezier(.16,1,.3,1), transform .9s cubic-bezier(.16,1,.3,1);
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+    .reveal-delay-3 { transition-delay: .3s; }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────── */
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links { display: none; }
+      #hero { padding: 0 1.5rem 4rem; }
+      .hero-scroll { display: none; }
+      .section-inner { padding: 0 1.5rem; }
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .about-visual { aspect-ratio: 4/3; order: -1; }
+      .artists-grid { grid-template-columns: 1fr; }
+      .artist-card { aspect-ratio: 3/2; }
+      .artists-header { flex-direction: column; gap: 1rem; align-items: flex-start; }
+      .show-item { grid-template-columns: 70px 1fr; gap: 1rem; }
+      .show-meta { display: none; }
+      .show-ticket { font-size: .6rem; padding: .5rem 1rem; }
+      footer { padding: 3rem 1.5rem; flex-direction: column; text-align: center; }
+      .footer-address { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cursor -->
+  <div class="cursor" id="cursor">
+    <div class="cursor__ring" id="cursorRing"></div>
+    <div class="cursor__dot" id="cursorDot"></div>
+  </div>
+
+  <!-- Nav -->
+  <nav id="nav">
+    <div class="nav-logo">Blue Note Seoul</div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#artists">Artists</a></li>
+      <li><a href="#schedule">Schedule</a></li>
+    </ul>
+    <a href="#reservation" class="nav-reserve">Reserve a Table</a>
+  </nav>
+
+  <!-- Hero -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-lines"></div>
+    <div class="hero-year">1962</div>
+    <div class="hero-scroll">Scroll Down</div>
+
+    <div style="position:relative; z-index:1;">
+      <p class="hero-tag">Seoul's Finest Jazz Experience · Itaewon</p>
+      <h1 class="hero-title">
+        Blue<br/>
+        <em>Note</em><br/>
+        Seoul
+      </h1>
+      <p class="hero-sub">
+        Where jazz breathes in the dark. An intimate stage for masters of improvisation,
+        a sanctuary for those who hear silence between the notes.
+      </p>
+      <div class="hero-cta-row">
+        <a href="#schedule" class="btn-primary">View Tonight's Show</a>
+        <a href="#about" class="btn-ghost">Discover the Club</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about">
+    <div class="divider"></div>
+    <div class="section-inner" style="padding-top: 8rem; padding-bottom: 8rem;">
+      <div class="about-grid">
+        <div class="about-text">
+          <p class="section-tag reveal">Our Story</p>
+          <h2 class="section-title reveal reveal-delay-1">
+            A Stage Born<br/>from <em>Passion</em>
+          </h2>
+          <div style="margin-top: 2.5rem;">
+            <p class="reveal reveal-delay-2">
+              Nestled in the winding lanes of Itaewon, <strong>Blue Note Seoul</strong> opened its doors
+              in 2009 with a singular purpose — to give jazz the reverence it deserves in the heart
+              of Asia's most dynamic city.
+            </p>
+            <p class="reveal reveal-delay-2">
+              Our 80-seat room was designed by acoustician Yoon Seung-hyeon with hardwood panels,
+              a vaulted ceiling, and a stage positioned so every seat feels like the front row.
+              <strong>The music fills the room, not just the ears.</strong>
+            </p>
+            <p class="reveal reveal-delay-3">
+              From bebop to contemporary fusion, from visiting legends to rising Seoul talents —
+              every night is a conversation between musicians and a room that listens.
+            </p>
+          </div>
+          <div class="about-stats reveal reveal-delay-3">
+            <div class="stat">
+              <div class="stat-num">15+</div>
+              <div class="stat-label">Years of Live Jazz</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num">80</div>
+              <div class="stat-label">Intimate Seats</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num">4</div>
+              <div class="stat-label">Shows Per Week</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num">300+</div>
+              <div class="stat-label">Artists Hosted</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-visual reveal reveal-delay-2">
+          <div class="vinyl"></div>
+          <div class="about-visual-inner">
+            <blockquote class="about-quote">
+              "Jazz is not just music — it is a way of life, a way of freedom."
+            </blockquote>
+            <p class="about-quote-attr">— Miles Davis</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- Artists -->
+  <section id="artists">
+    <div class="section-inner" style="padding-top: 8rem; padding-bottom: 8rem;">
+      <div class="artists-header">
+        <div>
+          <p class="section-tag reveal">Featured Artists</p>
+          <h2 class="section-title reveal reveal-delay-1">
+            Masters of<br/><em>Improvisation</em>
+          </h2>
+        </div>
+        <a href="#schedule" class="btn-ghost reveal reveal-delay-2" style="white-space:nowrap;">See Full Lineup →</a>
+      </div>
+
+      <div class="artists-grid">
+        <!-- Artist 1 -->
+        <div class="artist-card reveal">
+          <div class="artist-silhouette">🎷</div>
+          <div class="artist-num">01</div>
+          <div class="artist-info">
+            <p class="artist-instrument">Saxophone · Composer</p>
+            <h3 class="artist-name">Kim Jun-seo</h3>
+            <p class="artist-bio">
+              Trained at Berklee College of Music, Kim Jun-seo blends Korean traditional modes
+              into hard bop. His album <em>Han River at 3am</em> earned him the Seoul Jazz Award
+              three consecutive years.
+            </p>
+          </div>
+        </div>
+
+        <!-- Artist 2 -->
+        <div class="artist-card reveal reveal-delay-1">
+          <div class="artist-silhouette">🎹</div>
+          <div class="artist-num">02</div>
+          <div class="artist-info">
+            <p class="artist-instrument">Piano · Trio Leader</p>
+            <h3 class="artist-name">Nadia Roux</h3>
+            <p class="artist-bio">
+              Paris-born, Seoul-rooted. Nadia's piano has the patience of Chet Baker and the
+              fire of McCoy Tyner. Her Blue Note Seoul residency began in 2019 and has never ended —
+              by mutual desire.
+            </p>
+          </div>
+        </div>
+
+        <!-- Artist 3 -->
+        <div class="artist-card reveal reveal-delay-2">
+          <div class="artist-silhouette">🎺</div>
+          <div class="artist-num">03</div>
+          <div class="artist-info">
+            <p class="artist-instrument">Trumpet · Vocalist</p>
+            <h3 class="artist-name">Lee Bora</h3>
+            <p class="artist-bio">
+              A rare voice that plays trumpet as if singing and sings as if playing. Lee Bora's
+              sets move audiences to tears without ever explaining why. She performs every
+              third Saturday of the month.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Schedule -->
+  <section id="schedule">
+    <div class="divider"></div>
+    <div class="section-inner" style="padding-top: 8rem; padding-bottom: 8rem;">
+      <div class="schedule-header">
+        <p class="section-tag reveal">Upcoming Shows</p>
+        <h2 class="section-title reveal reveal-delay-1">
+          This Month's<br/><em>Lineup</em>
+        </h2>
+      </div>
+
+      <div class="schedule-list">
+        <div class="show-item reveal">
+          <div class="show-date">
+            <div class="show-date-day">25</div>
+            <div class="show-date-month">Apr</div>
+          </div>
+          <div class="show-main">
+            <div class="show-title">Kim Jun-seo Quartet</div>
+            <div class="show-artist">Han River Sessions · Vol. 12</div>
+          </div>
+          <div class="show-meta">
+            <div class="show-time">20:00 & 22:00</div>
+            <div class="show-door">Doors 19:30</div>
+          </div>
+          <a href="#reservation" class="show-ticket">Book Now</a>
+        </div>
+
+        <div class="show-item reveal reveal-delay-1">
+          <div class="show-date">
+            <div class="show-date-day">26</div>
+            <div class="show-date-month">Apr</div>
+          </div>
+          <div class="show-main">
+            <div class="show-title">Nadia Roux Trio</div>
+            <div class="show-artist">Ballads After Midnight</div>
+          </div>
+          <div class="show-meta">
+            <div class="show-time">21:00</div>
+            <div class="show-door">Doors 20:30</div>
+          </div>
+          <a href="#reservation" class="show-ticket">Book Now</a>
+        </div>
+
+        <div class="show-item reveal reveal-delay-2">
+          <div class="show-date">
+            <div class="show-date-day">02</div>
+            <div class="show-date-month">May</div>
+          </div>
+          <div class="show-main">
+            <div class="show-title">Lee Bora — Solo Evening</div>
+            <div class="show-artist">Trumpet & Voice · Unaccompanied</div>
+          </div>
+          <div class="show-meta">
+            <div class="show-time">20:30</div>
+            <div class="show-door">Doors 20:00</div>
+          </div>
+          <a href="#reservation" class="show-ticket">Book Now</a>
+        </div>
+
+        <div class="show-item reveal reveal-delay-1">
+          <div class="show-date">
+            <div class="show-date-day">09</div>
+            <div class="show-date-month">May</div>
+          </div>
+          <div class="show-main">
+            <div class="show-title">Seoul Jazz All-Stars</div>
+            <div class="show-artist">Special Collaboration Night</div>
+          </div>
+          <div class="show-meta">
+            <div class="show-time">20:00 & 22:30</div>
+            <div class="show-door">Doors 19:30</div>
+          </div>
+          <a class="show-ticket sold-out">Sold Out</a>
+        </div>
+
+        <div class="show-item reveal reveal-delay-2">
+          <div class="show-date">
+            <div class="show-date-day">17</div>
+            <div class="show-date-month">May</div>
+          </div>
+          <div class="show-main">
+            <div class="show-title">Marcus Bell Quintet</div>
+            <div class="show-artist">Guest from New York · Blue Note Records</div>
+          </div>
+          <div class="show-meta">
+            <div class="show-time">21:00</div>
+            <div class="show-door">Doors 20:30</div>
+          </div>
+          <a href="#reservation" class="show-ticket">Book Now</a>
+        </div>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- Reservation -->
+  <section id="reservation">
+    <div class="reserve-inner">
+      <span class="section-tag reveal">Reserve Your Evening</span>
+      <h2 class="section-title reveal reveal-delay-1">
+        Claim Your<br/><em>Seat</em>
+      </h2>
+      <p class="reserve-desc reveal reveal-delay-2">
+        Tables are intimate and fill quickly. We recommend booking at least 48 hours in advance.
+        Each reservation includes complimentary welcome drinks for the table.
+      </p>
+
+      <form class="reserve-form reveal reveal-delay-2" onsubmit="handleReserve(event)">
+        <div class="form-field">
+          <input type="text" placeholder="Full Name" required />
+        </div>
+        <div class="form-field">
+          <input type="tel" placeholder="Phone Number" required />
+        </div>
+        <div class="form-field">
+          <input type="date" required />
+        </div>
+        <div class="form-field">
+          <select>
+            <option value="" disabled selected>Number of Guests</option>
+            <option>1 Guest</option>
+            <option>2 Guests</option>
+            <option>3 Guests</option>
+            <option>4 Guests</option>
+            <option>5+ Guests</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <input type="text" placeholder="Special Requests (optional)" />
+        </div>
+        <button type="submit" class="form-submit">Confirm Reservation</button>
+      </form>
+      <p class="reserve-note reveal">
+        또는 전화 예약: <strong style="color:var(--gold);">02-790-4623</strong> &nbsp;|&nbsp;
+        매일 16:00 — 23:00 운영
+      </p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-logo">Blue <span>Note</span> Seoul</div>
+    <div class="footer-address">
+      서울특별시 용산구 이태원로 27가길 32, 지하 1층<br/>
+      32 Itaewon-ro 27ga-gil, Yongsan-gu, Seoul · B1
+    </div>
+    <div class="footer-social">
+      <a href="#">Instagram</a>
+      <a href="#">YouTube</a>
+      <a href="#">KakaoTalk</a>
+    </div>
+    <div class="footer-copy">
+      © 2024 Blue Note Seoul. All rights reserved. &nbsp;|&nbsp; Jazz has no borders.
+    </div>
+  </footer>
+
+  <script>
+    // ── Cursor
+    const ring = document.getElementById('cursorRing');
+    const dot  = document.getElementById('cursorDot');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animCursor() {
+      rx += (mx - rx) * .12;
+      ry += (my - ry) * .12;
+      dot.style.transform  = `translate(${mx}px,${my}px) translate(-50%,-50%)`;
+      ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+      requestAnimationFrame(animCursor);
+    }
+    animCursor();
+
+    // ── Nav scroll
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // ── Reveal on scroll
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: .15 });
+    reveals.forEach(el => observer.observe(el));
+
+    // ── Form
+    function handleReserve(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('.form-submit');
+      btn.textContent = 'Reservation Confirmed ✓';
+      btn.style.background = '#3a6b45';
+      btn.style.color = '#fff';
+    }
+  </script>
+
+</body>
+</html>
